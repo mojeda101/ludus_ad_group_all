@@ -1,0 +1,57 @@
+---
+- name: "Enforce AD groups via microsoft.ad.group"
+  when: ansible_system == 'Win32NT'
+  vars:
+    _items: "{{ ludus_ad_groups | default([]) }}"
+  loop: "{{ _items }}"
+  loop_control:
+    label: "{{ (item.identity | default(item.name, true)) | default('unnamed') }}"
+  microsoft.ad.group:
+    # Identity/name/path/rename/move semantics
+    identity: "{{ item.identity | default(omit) }}"
+    name: "{{ item.name | default(omit) }}"
+    path: "{{ item.path | default(omit) }}"
+
+
+    # Creation + type
+    scope: "{{ item.scope | default(omit) }}" # domainlocal|global|universal when state=present and new
+    category: "{{ item.category | default(omit) }}" # security|distribution
+    sam_account_name: "{{ item.sam_account_name | default(omit) }}"
+
+
+    # Descriptive attributes
+    description: "{{ item.description | default(omit) }}"
+    display_name: "{{ item.display_name | default(omit) }}"
+    homepage: "{{ item.homepage | default(omit) }}"
+    managed_by: "{{ item.managed_by | default(omit) }}"
+
+
+    # Arbitrary LDAP attribute edits
+    attributes:
+      add: "{{ (item.attributes.add | default(omit)) if (item.attributes is defined and item.attributes.add is defined) else omit }}"
+      remove: "{{ (item.attributes.remove | default(omit)) if (item.attributes is defined and item.attributes.remove is defined) else omit }}"
+      set: "{{ (item.attributes.set | default(omit)) if (item.attributes is defined and item.attributes.set is defined) else omit }}"
+
+
+    # Membership management (add/remove/replace)
+    members:
+      add: "{{ (item.members.add | default(omit)) if (item.members is defined and item.members.add is defined) else omit }}"
+      remove: "{{ (item.members.remove | default(omit)) if (item.members is defined and item.members.remove is defined) else omit }}"
+      set: "{{ (item.members.set | default(omit)) if (item.members is defined and item.members.set is defined) else omit }}"
+    # Control behaviour when a member identity cannot be resolved
+      lookup_failure_action: "{{ item.lookup_failure_action | default(ludus_ad_members_lookup_failure_action) }}"
+
+
+    # Protections
+    protect_from_deletion: "{{ item.protect_from_deletion | default(omit) }}"
+
+
+    # Server/credential targeting (optional in Ludus; WinRM user is default)
+    domain_server: "{{ item.domain_server | default(omit) }}"
+    domain_username: "{{ item.domain_username | default(omit) }}"
+    domain_password: "{{ item.domain_password | default(omit) }}"
+    domain_credentials: "{{ item.domain_credentials | default(omit) }}" # list of {name,username,password}
+
+
+    # Lifecycle
+    state: "{{ item.state | default('present') }}" # present|absent

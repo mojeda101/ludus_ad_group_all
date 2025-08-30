@@ -1,0 +1,10 @@
+---
+# A list of group specs to enforce. Each item maps 1:1 to microsoft.ad.group options.
+# Any key omitted here is omitted from the module call (so module defaults apply).
+# See README for examples.
+ludus_ad_groups: []
+
+
+# Whether to fail/ignore/warn when a DN lookup fails for member identities.
+# See microsoft.ad.group.members.lookup_failure_action
+ludus_ad_members_lookup_failure_action: fail
